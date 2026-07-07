@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Financial Dashboard</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div>
+          <h1>Portfolio</h1>
+          <p id="provider-note">Local stock dashboard</p>
+        </div>
+        <div class="topbar-actions">
+          <div class="currency-toggle" role="group" aria-label="Summary currency">
+            <button class="currency-button active" data-currency="MYR" type="button">MYR</button>
+            <button class="currency-button" data-currency="USD" type="button">USD</button>
+          </div>
+          <button class="icon-button primary" id="refresh-button" type="button" title="Refresh from Moomoo">
+            Refresh
+          </button>
+        </div>
+      </header>
+
+      <section class="quality-strip" id="quality-strip" aria-label="Data quality"></section>
+
+      <section class="summary-grid" aria-label="Portfolio summary">
+        <div class="metric">
+          <span>Net assets</span>
+          <strong id="summary-value-primary">--</strong>
+          <small id="summary-value-secondary">--</small>
+        </div>
+        <div class="metric">
+          <span>Market value</span>
+          <strong id="summary-cost-primary">--</strong>
+          <small id="summary-cost-secondary">--</small>
+        </div>
+        <div class="metric">
+          <span>Unrealized P/L</span>
+          <strong id="summary-gain-primary">--</strong>
+          <small id="summary-gain-secondary">--</small>
+        </div>
+        <div class="metric">
+          <span>FX / refresh</span>
+          <strong id="summary-fx">--</strong>
+          <small id="summary-refresh">--</small>
+        </div>
+      </section>
+
+      <section class="allocation-panel" aria-label="Portfolio allocation">
+        <div class="allocation-head">
+          <h2>Allocation</h2>
+          <div class="allocation-tabs" role="tablist" aria-label="Allocation view">
+            <button class="allocation-tab active" data-allocation="market" type="button">Market</button>
+            <button class="allocation-tab" data-allocation="currency" type="button">Currency</button>
+            <button class="allocation-tab" data-allocation="holding" type="button">Holding</button>
+            <button class="allocation-tab" data-allocation="netAssets" type="button">Net</button>
+          </div>
+        </div>
+        <div class="allocation-bars" id="allocation-bars"></div>
+      </section>
+
+      <section class="workspace">
+        <div class="table-panel">
+          <div class="table-tools">
+            <div class="tabs" role="tablist" aria-label="Market filter">
+              <button class="tab active" data-filter="ALL" type="button">All</button>
+              <button class="tab" data-filter="US" type="button">US</button>
+              <button class="tab" data-filter="MY" type="button">MY</button>
+              <button class="tab" data-filter="ISSUES" type="button">Issues</button>
+              <button class="tab" data-filter="GAINERS" type="button">Gainers</button>
+              <button class="tab" data-filter="LOSERS" type="button">Losers</button>
+              <button class="tab" data-filter="MANUAL" type="button">Manual</button>
+            </div>
+            <div class="table-actions">
+              <span id="row-count">0 holdings</span>
+              <button type="button" data-action="export-json">JSON</button>
+              <button type="button" data-action="export-csv">CSV</button>
+              <button type="button" data-action="import">Import</button>
+              <input id="import-file" accept=".json,.csv,application/json,text/csv" hidden type="file" />
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>
+                    <button class="sort-button" data-sort="symbol" type="button">Symbol</button>
+                    <button class="sort-button secondary-sort" data-sort="market" type="button">Market</button>
+                  </th>
+                  <th class="num"><button class="sort-button" data-sort="quantity" type="button">Qty</button></th>
+                  <th class="num"><button class="sort-button" data-sort="totalCostBasis" type="button">Total cost</button></th>
+                  <th class="num"><button class="sort-button" data-sort="averageCost" type="button">Avg cost</button></th>
+                  <th class="num"><button class="sort-button" data-sort="latestPrice" type="button">Latest</button></th>
+                  <th class="num"><button class="sort-button" data-sort="marketValueLocal" type="button">Value</button></th>
+                  <th class="num">
+                    <button class="sort-button" data-sort="gainLossLocal" type="button">P/L</button>
+                    <button class="sort-button secondary-sort" data-sort="gainLossPercent" type="button">P/L %</button>
+                  </th>
+                  <th class="num"><button class="sort-button" data-sort="valueMYR" type="button">MYR</button></th>
+                  <th><button class="sort-button" data-sort="source" type="button">Source</button></th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="holdings-body"></tbody>
+            </table>
+            <div class="empty-state" id="empty-state">
+              Add your first US or Malaysian holding to start tracking values.
+            </div>
+          </div>
+        </div>
+
+        <form id="holding-form" class="editor" autocomplete="off">
+          <input type="hidden" id="holding-id" />
+          <div class="editor-head">
+            <h2 id="form-title">Add holding</h2>
+            <button id="clear-button" class="ghost" type="button">Clear</button>
+          </div>
+          <label>
+            Market
+            <select id="market" required>
+              <option value="US">US</option>
+              <option value="MY">MY</option>
+            </select>
+          </label>
+          <label>
+            Symbol
+            <input id="symbol" required placeholder="AAPL or 5296" />
+          </label>
+          <label>
+            Quantity
+            <input id="quantity" required min="0" step="any" type="number" />
+          </label>
+          <label>
+            Avg cost
+            <input id="cost-value" required min="0" step="any" type="number" />
+          </label>
+          <label>
+            Manual latest price
+            <input id="manual-price" min="0" step="any" type="number" placeholder="Optional fallback" />
+          </label>
+          <label>
+            Notes
+            <textarea id="notes" rows="3"></textarea>
+          </label>
+          <button class="primary full" type="submit">Save holding</button>
+          <p class="form-error" id="form-error" role="alert"></p>
+          <p class="form-note">
+            Manual latest price is used as fallback if refresh cannot update from the quote provider.
+          </p>
+        </form>
+      </section>
+    </main>
+    <script src="/app.js"></script>
+  </body>
+</html>

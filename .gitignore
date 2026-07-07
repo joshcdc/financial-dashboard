@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+data/
+logs/
+.env
+MEMORY.md
+PHASE_REPORT.md
